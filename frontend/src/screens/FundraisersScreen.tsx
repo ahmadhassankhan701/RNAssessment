@@ -1,16 +1,27 @@
-import React from 'react';
-import { View, Text, StyleSheet, FlatList, TouchableOpacity, Image } from 'react-native';
-import { useQuery } from '@tanstack/react-query';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { useNavigation } from '@react-navigation/native';
-import { api } from '../services/api';
+import React from "react";
+import {
+  View,
+  Text,
+  StyleSheet,
+  FlatList,
+  TouchableOpacity,
+  Image,
+  ScrollView,
+} from "react-native";
+import { useQuery } from "@tanstack/react-query";
+import { NativeStackNavigationProp } from "@react-navigation/native-stack";
+import { useNavigation } from "@react-navigation/native";
+import { api } from "../services/api";
 
 type RootStackParamList = {
   Fundraisers: undefined;
   FundraiserDetail: { fundraiserId: number };
 };
 
-type NavigationProp = NativeStackNavigationProp<RootStackParamList, 'Fundraisers'>;
+type NavigationProp = NativeStackNavigationProp<
+  RootStackParamList,
+  "Fundraisers"
+>;
 
 interface Fundraiser {
   id: number;
@@ -27,39 +38,14 @@ export default function FundraisersScreen() {
   const navigation = useNavigation<NavigationProp>();
 
   const { data, isLoading, error } = useQuery({
-    queryKey: ['fundraisers'],
+    queryKey: ["fundraisers"],
     queryFn: api.getFundraisers,
   });
 
   const fundraisers = data?.data || [];
-
-  const renderFundraiser = ({ item }: { item: Fundraiser }) => {
-    const progress = (item.raised / item.goal) * 100;
-
-    return (
-      <TouchableOpacity
-        style={styles.card}
-        onPress={() => navigation.navigate('FundraiserDetail', { fundraiserId: item.id })}
-        activeOpacity={0.7}
-      >
-        <Image source={{ uri: item.imageUrl }} style={styles.image} />
-        <View style={styles.content}>
-          <Text style={styles.title}>{item.title}</Text>
-          <Text style={styles.description} numberOfLines={2}>
-            {item.description}
-          </Text>
-          <View style={styles.progressContainer}>
-            <View style={styles.progressBar}>
-              <View style={[styles.progressFill, { width: `${Math.min(progress, 100)}%` }]} />
-            </View>
-            <View style={styles.amountContainer}>
-              <Text style={styles.raised}>${item.raised.toLocaleString()}</Text>
-              <Text style={styles.goal}>of ${item.goal.toLocaleString()}</Text>
-            </View>
-          </View>
-        </View>
-      </TouchableOpacity>
-    );
+  const calculateProgress = (raised: any, goal: any) => {
+    const progress = (raised / goal) * 100;
+    return progress;
   };
 
   if (isLoading) {
@@ -80,12 +66,49 @@ export default function FundraisersScreen() {
 
   return (
     <View style={styles.container}>
-      <FlatList
-        data={fundraisers}
-        renderItem={renderFundraiser}
-        keyExtractor={(item) => item.id.toString()}
-        contentContainerStyle={styles.list}
-      />
+      {fundraisers.length > 0 && (
+        <ScrollView showsVerticalScrollIndicator={false}>
+          {fundraisers.map((item: Fundraiser) => (
+            <TouchableOpacity
+              style={styles.card}
+              onPress={() =>
+                navigation.navigate("FundraiserDetail", {
+                  fundraiserId: item.id,
+                })
+              }
+              activeOpacity={0.6}
+            >
+              <Image source={{ uri: item.imageUrl }} style={styles.image} />
+              <View style={styles.content}>
+                <Text style={styles.title}>{item.title}</Text>
+                <Text style={styles.description} numberOfLines={2}>
+                  {item.description}
+                </Text>
+                <View style={styles.progressContainer}>
+                  <View style={styles.progressBar}>
+                    <View
+                      style={[
+                        styles.progressFill,
+                        {
+                          width: `${Math.min(calculateProgress(item.raised, item.goal), 100)}%`,
+                        },
+                      ]}
+                    />
+                  </View>
+                  <View style={styles.amountContainer}>
+                    <Text style={styles.raised}>
+                      ${item.raised.toLocaleString()}
+                    </Text>
+                    <Text style={styles.goal}>
+                      of ${item.goal.toLocaleString()}
+                    </Text>
+                  </View>
+                </View>
+              </View>
+            </TouchableOpacity>
+          ))}
+        </ScrollView>
+      )}
     </View>
   );
 }
@@ -93,39 +116,40 @@ export default function FundraisersScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f5f5f5',
+    backgroundColor: "#f5f5f5",
+    padding: 16,
   },
   list: {
     padding: 16,
   },
   card: {
-    backgroundColor: '#fff',
+    backgroundColor: "#fff",
     borderRadius: 12,
     marginBottom: 16,
-    overflow: 'hidden',
-    shadowColor: '#000',
+    overflow: "hidden",
+    shadowColor: "#000",
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.1,
     shadowRadius: 4,
     elevation: 3,
   },
   image: {
-    width: '100%',
+    width: "100%",
     height: 200,
-    backgroundColor: '#e0e0e0',
+    backgroundColor: "#e0e0e0",
   },
   content: {
     padding: 16,
   },
   title: {
     fontSize: 20,
-    fontWeight: 'bold',
+    fontWeight: "bold",
     marginBottom: 8,
-    color: '#333',
+    color: "#333",
   },
   description: {
     fontSize: 14,
-    color: '#666',
+    color: "#666",
     marginBottom: 12,
   },
   progressContainer: {
@@ -133,37 +157,36 @@ const styles = StyleSheet.create({
   },
   progressBar: {
     height: 8,
-    backgroundColor: '#e0e0e0',
+    backgroundColor: "#e0e0e0",
     borderRadius: 4,
-    overflow: 'hidden',
+    overflow: "hidden",
     marginBottom: 8,
   },
   progressFill: {
-    height: '100%',
-    backgroundColor: '#4CAF50',
+    height: "100%",
+    backgroundColor: "#4CAF50",
   },
   amountContainer: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
   },
   raised: {
     fontSize: 18,
-    fontWeight: 'bold',
-    color: '#4CAF50',
+    fontWeight: "bold",
+    color: "#4CAF50",
   },
   goal: {
     fontSize: 14,
-    color: '#666',
+    color: "#666",
   },
   centerContainer: {
     flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
+    justifyContent: "center",
+    alignItems: "center",
   },
   errorText: {
-    color: '#d32f2f',
+    color: "#d32f2f",
     fontSize: 16,
   },
 });
-

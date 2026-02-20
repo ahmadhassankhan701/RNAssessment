@@ -2,6 +2,11 @@
 
 This repository contains the assessment project for the Senior Mobile Engineer position at Givebutter.
 
+# Implementation
+
+In Fundraiser Detail screen, added a new fund form and a list of recent donations.
+Using server apis, added a new donation and updated the fundraiser details and recent donations instantly
+
 ## Project Structure
 
 ```
@@ -57,4 +62,3 @@ See [ASSESSMENT.md](./ASSESSMENT.md) for detailed task instructions.
 
 - **Backend:** Node.js, Express
 - **Mobile:** React Native, Expo, TypeScript, React Query, React Navigation
-

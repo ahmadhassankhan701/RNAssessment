@@ -1,19 +1,21 @@
-import axios from 'axios';
+import axios from "axios";
 
-const API_BASE_URL = __DEV__ 
-  ? 'http://localhost:3000/api' 
-  : 'https://api.givebutter.com/api';
+const API_BASE_URL = __DEV__
+  ? // ? "http://localhost:3000/api"
+    "http://10.0.2.2:3000/api"
+  : "https://api.givebutter.com/api";
 
 const client = axios.create({
   baseURL: API_BASE_URL,
   headers: {
-    'Content-Type': 'application/json',
+    "Content-Type": "application/json",
   },
 });
 
 export const api = {
   getFundraisers: async () => {
-    const response = await client.get('/fundraisers');
+    const response = await client.get("/fundraisers");
+    console.log(response);
     return response.data;
   },
 
@@ -27,13 +29,18 @@ export const api = {
     return response.data;
   },
 
-  createDonation: async (fundraiserId: number, donation: {
-    amount: number;
-    donorName: string;
-    message?: string;
-  }) => {
-    const response = await client.post(`/fundraisers/${fundraiserId}/donations`, donation);
+  createDonation: async (
+    fundraiserId: number,
+    donation: {
+      amount: number;
+      donorName: string;
+      message?: string;
+    },
+  ) => {
+    const response = await client.post(
+      `/fundraisers/${fundraiserId}/donations`,
+      donation,
+    );
     return response.data;
   },
 };
-
