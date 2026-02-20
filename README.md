@@ -7,6 +7,12 @@ This repository contains the assessment project for the Senior Mobile Engineer p
 In Fundraiser Detail screen, added a new fund form and a list of recent donations.
 Using server apis, added a new donation and updated the fundraiser details and recent donations instantly
 
+## Screenshots
+
+|             Fundraisers List             |             Fundraiser Details             |             Fundraiser Form and List             |
+| :--------------------------------------: | :----------------------------------------: | :----------------------------------------------: |
+| ![Fundraisers List](screenshots/ss1.png) | ![Fundraiser Details](screenshots/ss2.png) | ![Fundraiser Form and List](screenshots/ss3.png) |
+
 ## Project Structure
 
 ```
